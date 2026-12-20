@@ -1,10 +1,13 @@
-"""One line from a houseplant that has given up.
+#!/usr/bin/env python3
+"""One Line From a Houseplant That Has Given Up (make.fun entry).
 
-Writes the entry line to /output/entry.txt as UTF-8, one line,
-well inside the 1-160 character gate. Deterministic, no network.
+Writes the single spoken line to /output/entry.txt. Deterministic,
+standard library only, no network. MAKEFUN_OUTPUT_DIR overrides the
+output directory for local testing only.
 """
 
 import os
+from pathlib import Path
 
 LINE = (
     "Don't bother watering me now. "
@@ -12,21 +15,12 @@ LINE = (
 )
 
 
-def output_path() -> str:
-    """Return where the entry text belongs.
-
-    The grader mounts /output; MAKEFUN_OUTPUT_DIR lets the same
-    program be tested locally without touching the real mount.
-    """
-    directory = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    return os.path.join(directory, "entry.txt")
-
-
 def main() -> None:
-    path = output_path()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(LINE + "\n")
+    # Gate guard: one line, 1-160 characters, not only whitespace.
+    assert "\n" not in LINE and 1 <= len(LINE) <= 160 and LINE.strip()
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
